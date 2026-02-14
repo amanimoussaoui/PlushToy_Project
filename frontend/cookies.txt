@@ -1,0 +1,18 @@
+# HTTrack Website Copier Cookie File
+# This file format is compatible with Netscape cookies
+toytime-theme.myshopify.com	TRUE	/admin	FALSE	1999999999	_secure_admin_session_id	e114171da741784cbf3997dfb520a46e
+toytime-theme.myshopify.com	TRUE	/admin	FALSE	1999999999	_secure_admin_session_id_csrf	e114171da741784cbf3997dfb520a46e
+toytime-theme.myshopify.com	TRUE	/admin	FALSE	1999999999	_master_udr	eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaEpJaWxsWkRkaFpqazJNaTAzTm1SakxUUTBNRGd0T1dZM05pMDFNREl3TUdFd1lXSTJNaklHT2daRlJnPT0iLCJleHAiOiIyMDI4LTAyLTA4VDAwOjA5OjU0LjY4MFoiLCJwdXIiOiJjb29raWUuX21hc3Rlcl91ZHIifX0%3D--96205ef97fddf3edc9b73d991b49e48935cba955
+toytime-theme.myshopify.com	TRUE	/admin	FALSE	1999999999	koa.sid	Nj3q4KpiHneKIrqKeZe560FoL7ENfwn8
+toytime-theme.myshopify.com	TRUE	/admin	FALSE	1999999999	koa.sid.sig	PEg-aY7aKkOGvx-1RxqnwtLvzpU
+toytime-theme.myshopify.com	TRUE	/	FALSE	1999999999	_shopify_analytics	:AZw6lV2KAAEAdgOv_71mNL_YcpXOXI1gF3wopDZnQ0MshlND-7UlqoGg_MJrOtNfDVbtNQqxxLrHya9q8i6M:
+toytime-theme.myshopify.com	TRUE	/	FALSE	1999999999	localization	IN
+toytime-theme.myshopify.com	TRUE	/	FALSE	1999999999	cart_currency	INR
+toytime-theme.myshopify.com	TRUE	/	FALSE	1999999999	_shopify_y	8c61f7fa-0d3f-4177-94c0-be385c6d055e
+toytime-theme.myshopify.com	TRUE	/	FALSE	1999999999	_shopify_s	e028ff90-8f3c-4d91-856d-201ecc775e29
+toytime-theme.myshopify.com	TRUE	/	FALSE	1999999999	_shopify_essential	:AZw6lV4cAAEADZX9cPz5OfvsXsYrCripWyedbSWjThmj47xtkVB6kbWCuQ-KcvI4gYMNW1DAoDlocwyOTeg8SN-IVHcTUuR_-_j_Nv0D9y-Ta1y11I9iu5a2JKaTvzoT_69A4AWW6QIvkiCOUtFpEI488I7beK_8fXGx3lOnDuigd2j3-wI9KZlz0IWzFsp3sHbAgoFtaolwApVOQ6B2h6xN0Ctwuq8SAWd_IHT6g6fBhALw5UaJxhtLzqjYD0b6w9ZHBlAoz2rpjJzFtAK6I2mU8FjBTZuKMvepL4e3HGErS7VqnsFNsnlB-2nz5osLszknZ2Zo9ETGvFED_hPDYlxwhANKbav4sL_6YBRNF__AYPb21CdQNKbjXAPawgLpKlBGh89xaNIdhQ:
+toytime-theme.myshopify.com	TRUE	/	FALSE	1999999999	Priority	High
+admin.shopify.com	TRUE	/	FALSE	1999999999	samesite	lax
+toytime-theme.myshopify.com	TRUE	/	FALSE	1999999999	SameSite	Lax
+toytime-theme.myshopify.com	TRUE	/	FALSE	1999999999	samesite	lax
+

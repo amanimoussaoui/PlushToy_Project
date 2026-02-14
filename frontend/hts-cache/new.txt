@@ -1,0 +1,6 @@
+date	size'/'remotesize	flags(request:Update,Range state:File response:Modified,Chunked,gZipped)	statuscode	status ('servermsg')	MIME	Etag|Date	URL	localfile	(from URL)
+01:09:53	887/887	---MCZ	200	added ('OK')	text/plain	date:Sun,%2008%20Feb%202026%2000:09:53%20GMT	https://toytime-theme.myshopify.com/robots.txt		(from )
+01:09:53	0/0	---M--	302	error ('Found')	text/html	date:Sun,%2008%20Feb%202026%2000:09:53%20GMT	https://toytime-theme.myshopify.com/	A:/temp/toytime-theme.myshopify.com/index.html	(from )
+01:09:54	11513/11513	---MCZ	200	added ('OK')	text/html	date:Sun,%2008%20Feb%202026%2000:09:54%20GMT	https://toytime-theme.myshopify.com/password	A:/temp/toytime-theme.myshopify.com/password.html	(from https://toytime-theme.myshopify.com/)
+01:09:54	51/51	---M--	302	error ('Found')	text/html	date:Sun,%2008%20Feb%202026%2000:09:54%20GMT	https://toytime-theme.myshopify.com/admin	A:/temp/toytime-theme.myshopify.com/admin	(from https://toytime-theme.myshopify.com/password)
+01:09:55	0/0	---M--	302	error ('Found')	text/html	date:Sun,%2008%20Feb%202026%2000:09:54%20GMT	https://toytime-theme.myshopify.com/admin/auth/login?redirect=%2Fadmin	A:/temp/toytime-theme.myshopify.com/admin/auth/login38a2	(from https://toytime-theme.myshopify.com/password)
