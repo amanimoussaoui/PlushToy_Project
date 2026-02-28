@@ -226,3 +226,5 @@ Table: products
 Tout est maintenant stocké localement dans votre base de données PostgreSQL ! 🎉
 
 
+
+

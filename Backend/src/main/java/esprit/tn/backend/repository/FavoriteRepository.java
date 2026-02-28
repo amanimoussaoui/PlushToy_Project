@@ -9,13 +9,12 @@ import java.util.Optional;
 
 @Repository
 public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
-    
+
     Optional<Favorite> findByUserIdAndProductId(Long userId, Long productId);
-    
+
     List<Favorite> findByUserId(Long userId);
-    
+
     void deleteByUserIdAndProductId(Long userId, Long productId);
-    
+
     boolean existsByUserIdAndProductId(Long userId, Long productId);
 }
-

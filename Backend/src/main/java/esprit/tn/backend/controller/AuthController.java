@@ -101,5 +101,80 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
         }
     }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<?> forgotPassword(@RequestBody Map<String, String> body) {
+        try {
+            String email = body.get("email");
+            if (email == null || email.isEmpty()) {
+                Map<String, String> error = new HashMap<>();
+                error.put("error", "L'email est requis");
+                return ResponseEntity.badRequest().body(error);
+            }
+
+            String token = userService.generatePasswordResetToken(email);
+            String resetLink = "http://localhost:5000/#/auth/reset-password?token=" + token;
+
+            // En production : envoyer resetLink par email à l'utilisateur.
+            System.out.println("Lien de réinitialisation de mot de passe : " + resetLink);
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("message", "Un email de réinitialisation a été envoyé (lien affiché dans les logs du serveur en développement).");
+            response.put("resetLink", resetLink);
+            response.put("success", true);
+
+            return ResponseEntity.ok(response);
+
+        } catch (RuntimeException e) {
+            Map<String, String> error = new HashMap<>();
+            error.put("error", e.getMessage());
+            error.put("success", "false");
+            return ResponseEntity.badRequest().body(error);
+        } catch (Exception e) {
+            Map<String, String> error = new HashMap<>();
+            error.put("error", "Une erreur est survenue lors de la demande de réinitialisation");
+            error.put("success", "false");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+        }
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<?> resetPassword(@RequestBody Map<String, String> body) {
+        try {
+            String token = body.get("token");
+            String newPassword = body.get("newPassword");
+
+            if (token == null || token.isEmpty()) {
+                Map<String, String> error = new HashMap<>();
+                error.put("error", "Le token est requis");
+                return ResponseEntity.badRequest().body(error);
+            }
+
+            if (newPassword == null || newPassword.isEmpty()) {
+                Map<String, String> error = new HashMap<>();
+                error.put("error", "Le nouveau mot de passe est requis");
+                return ResponseEntity.badRequest().body(error);
+            }
+
+            userService.resetPassword(token, newPassword);
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("message", "Mot de passe réinitialisé avec succès");
+            response.put("success", true);
+
+            return ResponseEntity.ok(response);
+
+        } catch (RuntimeException e) {
+            Map<String, String> error = new HashMap<>();
+            error.put("error", e.getMessage());
+            error.put("success", "false");
+            return ResponseEntity.badRequest().body(error);
+        } catch (Exception e) {
+            Map<String, String> error = new HashMap<>();
+            error.put("error", "Une erreur est survenue lors de la réinitialisation du mot de passe");
+            error.put("success", "false");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+        }
+    }
 }
 

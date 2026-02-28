@@ -8,7 +8,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class UserService {
@@ -80,6 +82,43 @@ public class UserService {
         }
         
         return user;
+    }
+
+    @Transactional
+    public String generatePasswordResetToken(String email) {
+        Optional<User> userOptional = userRepository.findByEmail(email);
+        
+        if (userOptional.isEmpty()) {
+            throw new RuntimeException("Aucun utilisateur trouvé avec cet email");
+        }
+        
+        User user = userOptional.get();
+        String token = UUID.randomUUID().toString();
+        user.setResetToken(token);
+        user.setResetTokenExpiry(LocalDateTime.now().plusHours(1));
+        userRepository.save(user);
+        
+        return token;
+    }
+
+    @Transactional
+    public void resetPassword(String token, String newPassword) {
+        Optional<User> userOptional = userRepository.findByResetToken(token);
+        
+        if (userOptional.isEmpty()) {
+            throw new RuntimeException("Lien de réinitialisation invalide");
+        }
+        
+        User user = userOptional.get();
+        
+        if (user.getResetTokenExpiry() == null || user.getResetTokenExpiry().isBefore(LocalDateTime.now())) {
+            throw new RuntimeException("Lien de réinitialisation expiré");
+        }
+        
+        user.setPassword(newPassword);
+        user.setResetToken(null);
+        user.setResetTokenExpiry(null);
+        userRepository.save(user);
     }
 }
 

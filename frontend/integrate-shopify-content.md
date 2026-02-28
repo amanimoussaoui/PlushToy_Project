@@ -37,3 +37,5 @@ Après l'intégration :
 4. Ouvrez la console (F12) pour voir les logs
 
 
+
+

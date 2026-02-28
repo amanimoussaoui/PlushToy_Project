@@ -106,3 +106,5 @@ J'ai déjà créé une page `frontend/collections/all.html` avec :
 Vous pouvez utiliser cette page directement, ou copier le HTML/CSS de Shopify et remplacer juste la partie design tout en gardant le script de chargement.
 
 
+
+

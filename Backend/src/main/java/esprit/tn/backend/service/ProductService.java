@@ -37,6 +37,9 @@ public class ProductService {
             product.setMaterial(productRequest.getMaterial());
             product.setDescription(productRequest.getDescription());
             product.setImagePath(productRequest.getImagePath());
+            product.setImagePathSide(productRequest.getImagePathSide());
+            product.setImagePathBack(productRequest.getImagePathBack());
+            product.setVideoPath(productRequest.getVideoPath());
             
             System.out.println("Création du produit dans la base de données:");
             System.out.println("  - Nom: " + product.getName());
@@ -100,8 +103,21 @@ public class ProductService {
         if (productRequest.getImagePath() != null) {
             product.setImagePath(productRequest.getImagePath());
         }
+        if (productRequest.getVideoPath() != null) {
+            product.setVideoPath(productRequest.getVideoPath());
+        }
         
-        return productRepository.save(product);
+        Product saved = productRepository.save(product);
+        productRepository.flush();
+        
+        // Mise à jour forcée via SQL natif pour image_path_side et image_path_back
+        String side = productRequest.getImagePathSide();
+        String back = productRequest.getImagePathBack();
+        if (side != null || back != null) {
+            productRepository.updateImages(id, side != null ? side : "", back != null ? back : "");
+        }
+        
+        return productRepository.findById(id).orElse(saved);
     }
     
     @Transactional
@@ -116,6 +132,16 @@ public class ProductService {
     @Transactional(readOnly = true)
     public List<Product> searchProducts(String searchTerm) {
         return productRepository.findByNameContainingIgnoreCase(searchTerm);
+    }
+
+    @Transactional
+    public Product updateProductImages(Long id, String imagePathSide, String imagePathBack) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Produit non trouvé avec l'ID: " + id));
+        String side = imagePathSide != null && !imagePathSide.isEmpty() ? imagePathSide : (product.getImagePathSide() != null ? product.getImagePathSide() : "");
+        String back = imagePathBack != null && !imagePathBack.isEmpty() ? imagePathBack : (product.getImagePathBack() != null ? product.getImagePathBack() : "");
+        productRepository.updateImages(id, side, back);
+        return productRepository.findById(id).orElse(product);
     }
 }
 

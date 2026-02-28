@@ -1,4 +1,4 @@
-import { HashRouter, Routes, Route } from "react-router-dom";
+import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -11,15 +11,16 @@ import { ThemeConfigurator } from "@/components/theme-configurator";
 import { Menu } from "lucide-react";
 import { useState } from "react";
 import Dashboard from "@/pages/dashboard";
-import Products from "@/pages/products";
-import Users from "@/pages/users";
 import Profile from "@/pages/profile";
 import Tables from "@/pages/tables";
+import Products from "@/pages/products";
 import Notifications from "@/pages/notifications";
 import Subscriptions from "@/pages/subscriptions";
 import Documentation from "@/pages/documentation";
 import SignIn from "@/pages/auth/sign-in";
 import SignUp from "@/pages/auth/sign-up";
+import ForgotPassword from "@/pages/auth/forgot-password";
+import ResetPassword from "@/pages/auth/reset-password";
 import NotFound from "@/pages/not-found";
 
 function Layout({ children, title, description }: { children: React.ReactNode; title?: string; description?: string }) {
@@ -86,47 +87,72 @@ function Router() {
   return (
     <Routes>
       <Route path="/" element={
-        <Layout>
-          <Dashboard />
-        </Layout>
-      } />
-      <Route path="/products" element={
-        <Layout title="Products" description="Create and manage your Shopify products">
-          <Products />
-        </Layout>
-      } />
-      <Route path="/users" element={
-        <Layout title="Users" description="View and manage all registered users">
-          <Users />
-        </Layout>
+        localStorage.getItem("dashboardUser")
+          ? (
+            <Layout>
+              <Dashboard />
+            </Layout>
+          )
+          : <Navigate to="/auth/sign-in" replace />
       } />
       <Route path="/profile" element={
-        <Layout title="Profile" description="Manage your account settings and personal information">
-          <Profile />
-        </Layout>
+        localStorage.getItem("dashboardUser")
+          ? (
+            <Layout title="Profile" description="Manage your account settings and personal information">
+              <Profile />
+            </Layout>
+          )
+          : <Navigate to="/auth/sign-in" replace />
       } />
       <Route path="/tables" element={
-        <Layout title="Tables" description="Browse and manage data across different views">
-          <Tables />
-        </Layout>
+        localStorage.getItem("dashboardUser")
+          ? (
+            <Layout title="Users" description="Browse and manage user data">
+              <Tables />
+            </Layout>
+          )
+          : <Navigate to="/auth/sign-in" replace />
+      } />
+      <Route path="/products" element={
+        localStorage.getItem("dashboardUser")
+          ? (
+            <Layout title="Products" description="Create and manage your products">
+              <Products />
+            </Layout>
+          )
+          : <Navigate to="/auth/sign-in" replace />
       } />
       <Route path="/notifications" element={
-        <Layout title="Notifications" description="Stay updated with your latest alerts and messages">
-          <Notifications />
-        </Layout>
+        localStorage.getItem("dashboardUser")
+          ? (
+            <Layout title="Notifications" description="Stay updated with your latest alerts and messages">
+              <Notifications />
+            </Layout>
+          )
+          : <Navigate to="/auth/sign-in" replace />
       } />
       <Route path="/subscriptions" element={
-        <Layout title="Subscriptions" description="Manage your billing, plans, and subscription settings">
-          <Subscriptions />
-        </Layout>
+        localStorage.getItem("dashboardUser")
+          ? (
+            <Layout title="Subscriptions" description="Manage your billing, plans, and subscription settings">
+              <Subscriptions />
+            </Layout>
+          )
+          : <Navigate to="/auth/sign-in" replace />
       } />
       <Route path="/documentation" element={
-        <Layout title="Documentation" description="Installation guide, component examples, and project information">
-          <Documentation />
-        </Layout>
+        localStorage.getItem("dashboardUser")
+          ? (
+            <Layout title="Documentation" description="Installation guide, component examples, and project information">
+              <Documentation />
+            </Layout>
+          )
+          : <Navigate to="/auth/sign-in" replace />
       } />
       <Route path="/auth/sign-in" element={<SignIn />} />
       <Route path="/auth/sign-up" element={<SignUp />} />
+      <Route path="/auth/forgot-password" element={<ForgotPassword />} />
+      <Route path="/auth/reset-password" element={<ResetPassword />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

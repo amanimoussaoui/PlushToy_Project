@@ -178,3 +178,5 @@ Le produit est créé dans Shopify avec :
 5. Vérifiez dans Shopify que le produit apparaît
 
 
+
+

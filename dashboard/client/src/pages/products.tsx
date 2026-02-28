@@ -8,6 +8,35 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Edit, Trash2, Package } from "lucide-react";
 
+// 10 couleurs pastel prédéfinies
+const PASTEL_COLORS = [
+  { name: "Rose", value: "#FFB6C1" },
+  { name: "Menthe", value: "#98FF98" },
+  { name: "Lavande", value: "#E6E6FA" },
+  { name: "Pêche", value: "#FFDAB9" },
+  { name: "Bleu ciel", value: "#87CEEB" },
+  { name: "Jaune", value: "#FFFACD" },
+  { name: "Corail", value: "#FFCCCB" },
+  { name: "Sauge", value: "#BCEBCB" },
+  { name: "Lilas", value: "#D8BFD8" },
+  { name: "Crème", value: "#FFF8DC" },
+];
+
+// Liste des matériaux
+const MATERIALS = [
+  "Coton",
+  "Polyester",
+  "Laine",
+  "Soie",
+  "Lin",
+  "Nylon",
+  "Velours",
+  "Mousse",
+  "Cuir",
+  "Synthétique",
+  "Autre",
+];
+
 interface Product {
   id?: number;
   name: string;
@@ -18,6 +47,12 @@ interface Product {
   description?: string;
   imagePath?: string;
   imageUrl?: string;
+  imagePathSide?: string;
+  imageUrlSide?: string;
+  imagePathBack?: string;
+  imageUrlBack?: string;
+  videoPath?: string;
+  videoUrl?: string;
 }
 
 const API_BASE_URL = 'http://localhost:8081/api';
@@ -36,11 +71,24 @@ export default function Products() {
     material: '',
     description: '',
     imagePath: '',
-    imageUrl: ''
+    imageUrl: '',
+    imagePathSide: '',
+    imageUrlSide: '',
+    imagePathBack: '',
+    imageUrlBack: '',
+    videoPath: '',
+    videoUrl: ''
   });
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [selectedFileSide, setSelectedFileSide] = useState<File | null>(null);
+  const [selectedFileBack, setSelectedFileBack] = useState<File | null>(null);
+  const [selectedVideoFile, setSelectedVideoFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [imagePreviewSide, setImagePreviewSide] = useState<string | null>(null);
+  const [imagePreviewBack, setImagePreviewBack] = useState<string | null>(null);
+  const [videoPreview, setVideoPreview] = useState<string | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadingVideo, setUploadingVideo] = useState(false);
 
   // Uploader l'image
   const uploadImage = async (file: File): Promise<string | null> => {
@@ -79,18 +127,71 @@ export default function Products() {
     }
   };
 
-  // Gérer la sélection de fichier
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Uploader la vidéo
+  const uploadVideo = async (file: File): Promise<string | null> => {
+    try {
+      setUploadingVideo(true);
+      const fd = new FormData();
+      fd.append('file', file);
+
+      const response = await fetch(`${API_BASE_URL}/upload/video`, {
+        method: 'POST',
+        body: fd
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        return data.url;
+      } else {
+        toast({
+          title: "Erreur",
+          description: data.error || "Erreur lors de l'upload de la vidéo",
+          variant: "destructive",
+        });
+        return null;
+      }
+    } catch (error) {
+      console.error('Error uploading video:', error);
+      toast({
+        title: "Erreur",
+        description: "Erreur lors de l'upload de la vidéo",
+        variant: "destructive",
+      });
+      return null;
+    } finally {
+      setUploadingVideo(false);
+    }
+  };
+
+  // Gérer la sélection d'images (face, profil, arrière)
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, type: 'face' | 'side' | 'back') => {
     const file = e.target.files?.[0];
     if (file) {
-      setSelectedFile(file);
-      
-      // Créer une preview
       const reader = new FileReader();
       reader.onloadend = () => {
-        setImagePreview(reader.result as string);
+        const result = reader.result as string;
+        if (type === 'face') {
+          setSelectedFile(file);
+          setImagePreview(result);
+        } else if (type === 'side') {
+          setSelectedFileSide(file);
+          setImagePreviewSide(result);
+        } else {
+          setSelectedFileBack(file);
+          setImagePreviewBack(result);
+        }
       };
       reader.readAsDataURL(file);
+    }
+  };
+
+  // Gérer la sélection de vidéo
+  const handleVideoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setSelectedVideoFile(file);
+      setVideoPreview(URL.createObjectURL(file));
     }
   };
 
@@ -112,20 +213,39 @@ export default function Products() {
           material: p.material || '',
           description: p.description || p.body_html || '',
           imagePath: p.imagePath || '',
-          imageUrl: p.imageUrl || p.imagePath || ''
+          imageUrl: p.imageUrl || p.imagePath || '',
+          imagePathSide: p.imagePathSide || '',
+          imageUrlSide: p.imageUrlSide || p.imagePathSide || '',
+          imagePathBack: p.imagePathBack || '',
+          imageUrlBack: p.imageUrlBack || p.imagePathBack || '',
+          videoPath: p.videoPath || '',
+          videoUrl: p.videoUrl || p.videoPath || ''
         }));
         setProducts(transformedProducts);
       } else if (data.success && Array.isArray(data.products)) {
         // Format alternatif si la réponse est directement un tableau
-        const transformedProducts = data.products.map((p: any) => ({
-          id: p.id,
-          name: p.name || p.title,
-          price: p.price || p.regularPrice,
-          weight: p.weight || '',
-          color: p.color || '',
-          material: p.material || '',
-          description: p.description || ''
-        }));
+        const transformedProducts = data.products.map((p: any) => {
+          const imgPath = p.imagePath || (p.imageUrl ? String(p.imageUrl).replace(/^https?:\/\/[^/]+/, '') : '');
+          const imgPathSide = p.imagePathSide || (p.imageUrlSide ? String(p.imageUrlSide).replace(/^https?:\/\/[^/]+/, '') : '');
+          const imgPathBack = p.imagePathBack || (p.imageUrlBack ? String(p.imageUrlBack).replace(/^https?:\/\/[^/]+/, '') : '');
+          return {
+            id: p.id,
+            name: p.name || p.title,
+            price: p.price || p.regularPrice,
+            weight: p.weight || '',
+            color: p.color || '',
+            material: p.material || '',
+            description: p.description || '',
+            imagePath: imgPath,
+            imageUrl: p.imageUrl || p.imagePath || '',
+            imagePathSide: imgPathSide,
+            imageUrlSide: p.imageUrlSide || p.imagePathSide || '',
+            imagePathBack: imgPathBack,
+            imageUrlBack: p.imageUrlBack || p.imagePathBack || '',
+            videoPath: p.videoPath || '',
+            videoUrl: p.videoUrl || p.videoPath || ''
+          };
+        });
         setProducts(transformedProducts);
       }
     } catch (error) {
@@ -154,13 +274,46 @@ export default function Products() {
     try {
       setLoading(true);
 
-      // Uploader l'image si un fichier est sélectionné
-      let imagePath = formData.imagePath;
+      // Uploader les 3 images si des fichiers sont sélectionnés
+      let imagePath = formData.imagePath || '';
+      let imagePathSide = formData.imagePathSide || '';
+      let imagePathBack = formData.imagePathBack || '';
       if (selectedFile) {
         const uploadedUrl = await uploadImage(selectedFile);
         if (uploadedUrl) {
           imagePath = uploadedUrl;
+        } else {
+          toast({ title: "Erreur", description: "Échec de l'upload de l'image face", variant: "destructive" });
+          setLoading(false);
+          return;
         }
+      }
+      if (selectedFileSide) {
+        const uploadedUrl = await uploadImage(selectedFileSide);
+        if (uploadedUrl) {
+          imagePathSide = uploadedUrl;
+        } else {
+          toast({ title: "Erreur", description: "Échec de l'upload de l'image profil", variant: "destructive" });
+          setLoading(false);
+          return;
+        }
+      }
+      if (selectedFileBack) {
+        const uploadedUrl = await uploadImage(selectedFileBack);
+        if (uploadedUrl) {
+          imagePathBack = uploadedUrl;
+        } else {
+          toast({ title: "Erreur", description: "Échec de l'upload de l'image arrière", variant: "destructive" });
+          setLoading(false);
+          return;
+        }
+      }
+
+      // Uploader la vidéo si un fichier est sélectionné
+      let videoPath = formData.videoPath || '';
+      if (selectedVideoFile) {
+        const uploadedUrl = await uploadVideo(selectedVideoFile);
+        if (uploadedUrl) videoPath = uploadedUrl;
       }
 
       const productData = {
@@ -170,17 +323,17 @@ export default function Products() {
         weight: formData.weight || '',
         color: formData.color || '',
         material: formData.material || '',
-        imagePath: imagePath || ''
+        imagePath: imagePath ?? '',
+        imagePathSide: imagePathSide ?? '',
+        imagePathBack: imagePathBack ?? '',
+        videoPath: videoPath ?? ''
       };
 
       let response;
       if (editingProduct && editingProduct.id) {
-        // Mettre à jour un produit existant
         response = await fetch(`${API_BASE_URL}/products/${editingProduct.id}`, {
           method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(productData)
         });
       } else {
@@ -212,9 +365,13 @@ export default function Products() {
       }
     } catch (error) {
       console.error('Error saving product:', error);
+      const errMsg = (error as Error)?.message ?? '';
+      const msg = errMsg.includes('fetch') || errMsg.includes('Failed')
+        ? "Impossible de contacter le serveur. Vérifiez que le backend est démarré sur http://localhost:8081"
+        : "Erreur lors de la sauvegarde du produit";
       toast({
         title: "Erreur",
-        description: "Erreur lors de la sauvegarde du produit",
+        description: msg,
         variant: "destructive",
       });
     } finally {
@@ -272,20 +429,58 @@ export default function Products() {
       weight: '',
       color: '',
       material: '',
-      description: ''
+      description: '',
+      imagePath: '',
+      imageUrl: '',
+      imagePathSide: '',
+      imageUrlSide: '',
+      imagePathBack: '',
+      imageUrlBack: '',
+      videoPath: '',
+      videoUrl: ''
     });
+    setSelectedFile(null);
+    setSelectedFileSide(null);
+    setSelectedFileBack(null);
+    setSelectedVideoFile(null);
+    setImagePreview(null);
+    setImagePreviewSide(null);
+    setImagePreviewBack(null);
+    setVideoPreview(null);
     setEditingProduct(null);
     setShowForm(false);
+  };
+
+  // Toggle une couleur (sélection multiple)
+  const toggleColor = (colorName: string) => {
+    const colors = formData.color ? formData.color.split(",").map((c) => c.trim()).filter(Boolean) : [];
+    const idx = colors.indexOf(colorName);
+    if (idx >= 0) {
+      colors.splice(idx, 1);
+    } else {
+      colors.push(colorName);
+    }
+    setFormData({ ...formData, color: colors.join(", ") });
+  };
+
+  // Vérifier si une couleur est sélectionnée
+  const isColorSelected = (colorName: string) => {
+    const colors = formData.color ? formData.color.split(",").map((c) => c.trim()) : [];
+    return colors.includes(colorName);
   };
 
   // Éditer un produit
   const editProduct = (product: Product) => {
     setFormData(product);
     setEditingProduct(product);
-    if (product.imageUrl) {
-      setImagePreview(product.imageUrl);
-    }
+    if (product.imageUrl) setImagePreview(product.imageUrl);
+    if (product.imageUrlSide) setImagePreviewSide(product.imageUrlSide);
+    if (product.imageUrlBack) setImagePreviewBack(product.imageUrlBack);
+    if (product.videoUrl) setVideoPreview(product.videoUrl);
     setSelectedFile(null);
+    setSelectedFileSide(null);
+    setSelectedFileBack(null);
+    setSelectedVideoFile(null);
     setShowForm(true);
   };
 
@@ -336,11 +531,12 @@ export default function Products() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="price">Prix régulier *</Label>
+                  <Label htmlFor="price">Prix (dinars) *</Label>
                   <Input
                     id="price"
                     type="number"
                     step="0.01"
+                    min="0"
                     value={formData.price}
                     onChange={(e) => setFormData({ ...formData, price: e.target.value })}
                     placeholder="0.00"
@@ -358,23 +554,45 @@ export default function Products() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="color">Couleur</Label>
-                  <Input
-                    id="color"
-                    value={formData.color}
-                    onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                    placeholder="Ex: Rouge, Bleu"
-                  />
+                  <Label>Couleurs (pastel) – sélection multiple</Label>
+                  <div className="flex flex-wrap gap-2">
+                    {PASTEL_COLORS.map((c) => (
+                      <button
+                        key={c.value}
+                        type="button"
+                        onClick={() => toggleColor(c.name)}
+                        className={`w-10 h-10 rounded-full border-2 transition-all ${
+                          isColorSelected(c.name)
+                            ? "border-stone-800 scale-110 ring-2 ring-stone-300"
+                            : "border-transparent hover:scale-105"
+                        }`}
+                        style={{ backgroundColor: c.value }}
+                        title={c.name}
+                      />
+                    ))}
+                  </div>
+                  {formData.color && (
+                    <p className="text-xs text-stone-500">
+                      Sélectionnées : {formData.color}
+                    </p>
+                  )}
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="material">Matériau</Label>
-                  <Input
+                  <select
                     id="material"
-                    value={formData.material}
+                    value={formData.material || ""}
                     onChange={(e) => setFormData({ ...formData, material: e.target.value })}
-                    placeholder="Ex: Coton, Polyester"
-                  />
+                    className="flex h-10 w-full rounded-md border border-stone-200 bg-white px-3 py-2 text-sm ring-offset-white file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-stone-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-950 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <option value="">-- Choisir un matériau --</option>
+                    {MATERIALS.map((m) => (
+                      <option key={m} value={m}>
+                        {m}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div className="space-y-2 md:col-span-2">
@@ -389,25 +607,73 @@ export default function Products() {
                 </div>
 
                 <div className="space-y-2 md:col-span-2">
-                  <Label htmlFor="image">Image du produit</Label>
+                  <Label>Photos du produit (3 vues)</Label>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="image-face" className="text-xs font-medium text-stone-600">1. Face</Label>
+                      <Input
+                        id="image-face"
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => handleFileChange(e, 'face')}
+                        className="cursor-pointer"
+                      />
+                      {(imagePreview || formData.imageUrl) && (
+                        <img src={imagePreview || formData.imageUrl} alt="Face" className="mt-2 w-full h-32 object-cover rounded-lg border border-stone-200" />
+                      )}
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="image-side" className="text-xs font-medium text-stone-600">2. Profil</Label>
+                      <Input
+                        id="image-side"
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => handleFileChange(e, 'side')}
+                        className="cursor-pointer"
+                      />
+                      {(imagePreviewSide || formData.imageUrlSide) && (
+                        <img src={imagePreviewSide || formData.imageUrlSide} alt="Profil" className="mt-2 w-full h-32 object-cover rounded-lg border border-stone-200" />
+                      )}
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="image-back" className="text-xs font-medium text-stone-600">3. Arrière</Label>
+                      <Input
+                        id="image-back"
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => handleFileChange(e, 'back')}
+                        className="cursor-pointer"
+                      />
+                      {(imagePreviewBack || formData.imageUrlBack) && (
+                        <img src={imagePreviewBack || formData.imageUrlBack} alt="Arrière" className="mt-2 w-full h-32 object-cover rounded-lg border border-stone-200" />
+                      )}
+                    </div>
+                  </div>
+                  {uploadingImage && (
+                    <p className="text-sm text-stone-500 mt-2">Upload des images en cours...</p>
+                  )}
+                </div>
+
+                <div className="space-y-2 md:col-span-2">
+                  <Label htmlFor="video">Vidéo du produit</Label>
                   <Input
-                    id="image"
+                    id="video"
                     type="file"
-                    accept="image/*"
-                    onChange={handleFileChange}
+                    accept="video/*"
+                    onChange={handleVideoFileChange}
                     className="cursor-pointer"
                   />
-                  {imagePreview && (
+                  {videoPreview && (
                     <div className="mt-4">
-                      <img 
-                        src={imagePreview} 
-                        alt="Preview" 
-                        className="max-w-xs h-48 object-cover rounded-lg border border-stone-200"
+                      <video
+                        src={videoPreview}
+                        controls
+                        className="max-w-md max-h-48 rounded-lg border border-stone-200"
                       />
                     </div>
                   )}
-                  {uploadingImage && (
-                    <p className="text-sm text-stone-500 mt-2">Upload de l'image en cours...</p>
+                  {uploadingVideo && (
+                    <p className="text-sm text-stone-500 mt-2">Upload de la vidéo en cours...</p>
                   )}
                 </div>
               </div>
@@ -415,10 +681,10 @@ export default function Products() {
               <div className="flex gap-3 mt-6">
                 <Button 
                   onClick={saveProduct} 
-                  disabled={loading || uploadingImage}
+                  disabled={loading || uploadingImage || uploadingVideo}
                   className="bg-stone-800 hover:bg-stone-700"
                 >
-                  {loading || uploadingImage ? 'Enregistrement...' : editingProduct ? 'Mettre à jour' : 'Créer'}
+                  {loading || uploadingImage || uploadingVideo ? 'Enregistrement...' : editingProduct ? 'Mettre à jour' : 'Créer'}
                 </Button>
                 <Button 
                   variant="outline" 
@@ -477,7 +743,7 @@ export default function Products() {
                           )}
                         </TableCell>
                         <TableCell className="font-medium">{product.name}</TableCell>
-                        <TableCell>{product.price} €</TableCell>
+                        <TableCell>{product.price} DT</TableCell>
                         <TableCell>{product.weight || '-'}</TableCell>
                         <TableCell>{product.color || '-'}</TableCell>
                         <TableCell>{product.material || '-'}</TableCell>

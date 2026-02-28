@@ -79,6 +79,56 @@ public class FileUploadController {
         }
     }
     
+    @PostMapping("/video")
+    public ResponseEntity<?> uploadVideo(@RequestParam("file") MultipartFile file) {
+        try {
+            if (file.isEmpty()) {
+                Map<String, String> error = new HashMap<>();
+                error.put("error", "Le fichier est vide");
+                return ResponseEntity.badRequest().body(error);
+            }
+
+            String contentType = file.getContentType();
+            if (contentType == null || !contentType.startsWith("video/")) {
+                Map<String, String> error = new HashMap<>();
+                error.put("error", "Le fichier doit être une vidéo (mp4, webm, etc.)");
+                return ResponseEntity.badRequest().body(error);
+            }
+
+            Path uploadPath = Paths.get(uploadDir);
+            if (!Files.exists(uploadPath)) {
+                Files.createDirectories(uploadPath);
+            }
+
+            String originalFilename = file.getOriginalFilename();
+            String extension = "";
+            if (originalFilename != null && originalFilename.contains(".")) {
+                extension = originalFilename.substring(originalFilename.lastIndexOf("."));
+            }
+            String uniqueFilename = UUID.randomUUID().toString() + extension;
+
+            Path filePath = uploadPath.resolve(uniqueFilename);
+            Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+
+            String fileUrl = "/uploads/" + uniqueFilename;
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("message", "Vidéo uploadée avec succès");
+            response.put("filename", uniqueFilename);
+            response.put("originalFilename", originalFilename);
+            response.put("url", fileUrl);
+            response.put("path", filePath.toString());
+
+            return ResponseEntity.ok(response);
+
+        } catch (IOException e) {
+            Map<String, String> error = new HashMap<>();
+            error.put("error", "Erreur lors de l'upload: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+        }
+    }
+
     @DeleteMapping("/image/{filename}")
     public ResponseEntity<?> deleteImage(@PathVariable String filename) {
         try {

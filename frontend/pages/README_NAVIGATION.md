@@ -68,3 +68,5 @@ Le script fonctionne automatiquement. Il :
 - Le script gère les chemins relatifs correctement selon l'emplacement de la page
 
 
+
+

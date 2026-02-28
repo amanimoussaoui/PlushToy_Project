@@ -112,3 +112,5 @@ Consultez `shopify-theme/SETUP_INSTRUCTIONS.md` pour les instructions détaillé
 - Ajoutez l'URL de votre store Shopify si nécessaire
 
 
+
+

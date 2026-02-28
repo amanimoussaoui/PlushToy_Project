@@ -185,3 +185,5 @@ Pour éviter les problèmes de transaction, assurez-vous que :
 - [Hibernate DDL Auto](https://docs.jboss.org/hibernate/orm/5.4/userguide/html_single/Hibernate_User_Guide.html#configurations-hbmddl)
 
 
+
+

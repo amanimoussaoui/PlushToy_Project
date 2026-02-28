@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.HashMap;
 import java.util.List;
@@ -15,7 +16,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/products")
-@CrossOrigin(origins = {"http://localhost:3000", "https://toytime-theme.myshopify.com", "*"})
+@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:4200", "http://localhost:5000", "https://toytime-theme.myshopify.com"})
 public class ProductController {
     
     @Autowired
@@ -52,6 +53,15 @@ public class ProductController {
             productMap.put("imagePath", product.getImagePath());
             productMap.put("imageUrl", product.getImagePath() != null ? 
                 "http://localhost:8081" + product.getImagePath() : null);
+            productMap.put("imagePathSide", product.getImagePathSide());
+            productMap.put("imageUrlSide", product.getImagePathSide() != null ? 
+                "http://localhost:8081" + product.getImagePathSide() : null);
+            productMap.put("imagePathBack", product.getImagePathBack());
+            productMap.put("imageUrlBack", product.getImagePathBack() != null ? 
+                "http://localhost:8081" + product.getImagePathBack() : null);
+            productMap.put("videoPath", product.getVideoPath());
+            productMap.put("videoUrl", product.getVideoPath() != null ? 
+                "http://localhost:8081" + product.getVideoPath() : null);
             productMap.put("createdAt", product.getCreatedAt());
             productMap.put("updatedAt", product.getUpdatedAt());
             
@@ -96,6 +106,15 @@ public class ProductController {
                 productMap.put("imagePath", product.getImagePath());
                 productMap.put("imageUrl", product.getImagePath() != null ? 
                     "http://localhost:8081" + product.getImagePath() : null);
+                productMap.put("imagePathSide", product.getImagePathSide());
+                productMap.put("imageUrlSide", product.getImagePathSide() != null ? 
+                    "http://localhost:8081" + product.getImagePathSide() : null);
+                productMap.put("imagePathBack", product.getImagePathBack());
+                productMap.put("imageUrlBack", product.getImagePathBack() != null ? 
+                    "http://localhost:8081" + product.getImagePathBack() : null);
+                productMap.put("videoPath", product.getVideoPath());
+                productMap.put("videoUrl", product.getVideoPath() != null ? 
+                    "http://localhost:8081" + product.getVideoPath() : null);
                 productMap.put("createdAt", product.getCreatedAt());
                 productMap.put("updatedAt", product.getUpdatedAt());
                 
@@ -136,6 +155,18 @@ public class ProductController {
                     productMap.put("color", product.getColor());
                     productMap.put("material", product.getMaterial());
                     productMap.put("description", product.getDescription());
+                    productMap.put("imagePath", product.getImagePath());
+                    productMap.put("imageUrl", product.getImagePath() != null ? 
+                        "http://localhost:8081" + product.getImagePath() : null);
+                    productMap.put("imagePathSide", product.getImagePathSide());
+                    productMap.put("imageUrlSide", product.getImagePathSide() != null ? 
+                        "http://localhost:8081" + product.getImagePathSide() : null);
+                    productMap.put("imagePathBack", product.getImagePathBack());
+                    productMap.put("imageUrlBack", product.getImagePathBack() != null ? 
+                        "http://localhost:8081" + product.getImagePathBack() : null);
+                    productMap.put("videoPath", product.getVideoPath());
+                    productMap.put("videoUrl", product.getVideoPath() != null ? 
+                        "http://localhost:8081" + product.getVideoPath() : null);
                     
                     Map<String, Object> response = new HashMap<>();
                     response.put("product", productMap);
@@ -168,6 +199,15 @@ public class ProductController {
             productMap.put("imagePath", product.getImagePath());
             productMap.put("imageUrl", product.getImagePath() != null ? 
                 "http://localhost:8081" + product.getImagePath() : null);
+            productMap.put("imagePathSide", product.getImagePathSide());
+            productMap.put("imageUrlSide", product.getImagePathSide() != null ? 
+                "http://localhost:8081" + product.getImagePathSide() : null);
+            productMap.put("imagePathBack", product.getImagePathBack());
+            productMap.put("imageUrlBack", product.getImagePathBack() != null ? 
+                "http://localhost:8081" + product.getImagePathBack() : null);
+            productMap.put("videoPath", product.getVideoPath());
+            productMap.put("videoUrl", product.getVideoPath() != null ? 
+                "http://localhost:8081" + product.getVideoPath() : null);
             
             Map<String, Object> response = new HashMap<>();
             response.put("message", "Produit mis à jour avec succès");
@@ -189,6 +229,26 @@ public class ProductController {
         }
     }
     
+    @PatchMapping("/{id}/images")
+    public ResponseEntity<?> updateProductImages(@PathVariable Long id,
+            @RequestParam(required = false) String imagePathSide,
+            @RequestParam(required = false) String imagePathBack) {
+        try {
+            Product product = productService.updateProductImages(id, imagePathSide, imagePathBack);
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("message", "Images mises à jour");
+            response.put("imagePathSide", product.getImagePathSide());
+            response.put("imagePathBack", product.getImagePathBack());
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException e) {
+            Map<String, String> error = new HashMap<>();
+            error.put("error", e.getMessage());
+            error.put("success", "false");
+            return ResponseEntity.badRequest().body(error);
+        }
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteProduct(@PathVariable Long id) {
         try {

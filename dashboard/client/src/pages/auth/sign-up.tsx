@@ -6,8 +6,12 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import { Link } from "wouter";
+import { useNavigate } from "react-router-dom";
+
+const API_BASE_URL = "http://localhost:8081/api";
 
 export default function SignUp() {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -17,10 +21,52 @@ export default function SignUp() {
     agreeToTerms: false,
   });
 
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Sign up submitted:", formData);
-    // Handle sign up logic here
+    setSubmitting(true);
+    setError(null);
+    setMessage(null);
+
+    if (formData.password !== formData.confirmPassword) {
+      setError("Les mots de passe ne correspondent pas.");
+      setSubmitting(false);
+      return;
+    }
+
+    if (!formData.agreeToTerms) {
+      setError("Vous devez accepter les conditions d'utilisation.");
+      setSubmitting(false);
+      return;
+    }
+
+    fetch(`${API_BASE_URL}/auth/signup`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: formData.email,
+        password: formData.password,
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+      }),
+    })
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          throw new Error(data.error || "Erreur lors de la création du compte");
+        }
+        setMessage("Compte créé avec succès. Vous pouvez maintenant vous connecter.");
+        setTimeout(() => navigate("/auth/sign-in"), 1500);
+      })
+      .catch((err: any) => {
+        setError(err.message || "Erreur lors de la création du compte");
+      })
+      .finally(() => {
+        setSubmitting(false);
+      });
   };
 
   return (
@@ -134,9 +180,13 @@ export default function SignUp() {
               <Button
                 type="submit"
                 className="w-full"
+                disabled={submitting}
               >
-                Create Account
+                {submitting ? "Création en cours..." : "Create Account"}
               </Button>
+
+              {message && <p className="text-sm text-green-600">{message}</p>}
+              {error && <p className="text-sm text-red-600">{error}</p>}
             </form>
 
             <div className="space-y-4">

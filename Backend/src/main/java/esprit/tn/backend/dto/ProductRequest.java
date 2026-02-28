@@ -1,5 +1,7 @@
 package esprit.tn.backend.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.util.List;
 
 public class ProductRequest {
@@ -17,7 +19,14 @@ public class ProductRequest {
     private String weight;
     private String color;
     private String material;
+    @JsonProperty("imagePath")
     private String imagePath;
+    @JsonProperty("imagePathSide")
+    private String imagePathSide;
+    @JsonProperty("imagePathBack")
+    private String imagePathBack;
+    @JsonProperty("videoPath")
+    private String videoPath;
 
     // Constructors
     public ProductRequest() {
@@ -148,6 +157,30 @@ public class ProductRequest {
 
     public void setImagePath(String imagePath) {
         this.imagePath = imagePath;
+    }
+
+    public String getImagePathSide() {
+        return imagePathSide;
+    }
+
+    public void setImagePathSide(String imagePathSide) {
+        this.imagePathSide = imagePathSide;
+    }
+
+    public String getImagePathBack() {
+        return imagePathBack;
+    }
+
+    public void setImagePathBack(String imagePathBack) {
+        this.imagePathBack = imagePathBack;
+    }
+
+    public String getVideoPath() {
+        return videoPath;
+    }
+
+    public void setVideoPath(String videoPath) {
+        this.videoPath = videoPath;
     }
 }
 

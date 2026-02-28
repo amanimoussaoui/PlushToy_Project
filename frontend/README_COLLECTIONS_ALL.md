@@ -130,3 +130,5 @@ Si vous avez des erreurs CORS, vérifiez que le backend autorise les requêtes. 
 Les produits créés dans le dashboard sont immédiatement disponibles sur la page `/collections/all` ! 🎉
 
 
+
+

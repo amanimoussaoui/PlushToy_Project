@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,18 +6,51 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import { Link } from "wouter";
+import { useNavigate } from "react-router-dom";
+
+const API_BASE_URL = "http://localhost:8081/api";
 
 export default function SignIn() {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     email: "",
     password: "",
     rememberMe: false,
   });
 
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (localStorage.getItem("dashboardUser")) {
+      navigate("/", { replace: true });
+    }
+  }, [navigate]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Sign in submitted:", formData);
-    // Handle sign in logic here
+    setSubmitting(true);
+    setError(null);
+
+    fetch(`${API_BASE_URL}/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: formData.email, password: formData.password }),
+    })
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok || data.success === "false") {
+          throw new Error(data.error || "Email ou mot de passe incorrect");
+        }
+        localStorage.setItem("dashboardUser", JSON.stringify(data));
+        navigate("/", { replace: true });
+      })
+      .catch((err: any) => {
+        setError(err.message || "Erreur lors de la connexion");
+      })
+      .finally(() => {
+        setSubmitting(false);
+      });
   };
 
   return (
@@ -76,16 +109,24 @@ export default function SignIn() {
                     Remember me
                   </Label>
                 </div>
-                <Button variant="secondary" size="sm">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  type="button"
+                  onClick={() => navigate("/auth/forgot-password")}
+                >
                   Forgot password?
                 </Button>
               </div>
 
+              {error && <p className="text-sm text-red-600">{error}</p>}
+
               <Button
                 type="submit"
                 className="w-full"
+                disabled={submitting}
               >
-                Sign In
+                {submitting ? "Signing in..." : "Sign In"}
               </Button>
             </form>
 
